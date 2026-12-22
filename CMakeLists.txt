@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.10)
+project(BobrLauncher)
+
+# Settings
+set(CMAKE_CXX_STANDARD_REQUIRED On)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY
+  "${CMAKE_SOURCE_DIR}/bin/${CMAKE_SYSTEM_NAME}/")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY
+  "${CMAKE_SOURCE_DIR}/bin/${CMAKE_SYSTEM_NAME}/lib/")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY
+  "${CMAKE_SOURCE_DIR}/bin/${CMAKE_SYSTEM_NAME}/lib/")
+set(CMAKE_EXPORT_COMPILE_COMMANDS On)
+set(CMAKE_SHARED_LIBRARY_PREFIX "")
+set(CMAKE_STATIC_LIBRARY_PREFIX "")
+
+
+#find_package(RmlUi REQUIRED)
+
+# DEPRECATED CROSSPLATFORM BINARY
+file(GLOB_RECURSE LAUNCHER_SRCS ${CMAKE_SOURCE_DIR}/launcher/src/*.cpp)
+add_executable(BobrLauncher ${LAUNCHER_SRCS})
+target_include_directories(BobrLauncher
+  PRIVATE "${CMAKE_SOURCE_DIR}/launcher/src/"
+)
+#target_link_libraries(BobrLauncher PRIVATE RmlUi::RmlUi)
+
