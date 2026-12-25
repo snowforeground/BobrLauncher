@@ -1,0 +1,261 @@
+:root {
+  --glass-bg: rgba(18, 20, 26, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-hover: rgba(255, 255, 255, 0.15);
+  --accent: #3ddc84;
+  --accent-hover: #2bc46e;
+  --text-main: #ffffff;
+  --text-muted: #a0a6b5;
+  --gap: 24px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0d0f14;
+  color: var(--text-main);
+}
+
+/* 5. Динамический фон */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  /*background-image: url('https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg');*/
+  background-size: cover;
+  background-position: center;
+  transition: background-image 0.4s ease-in-out, transform 0.6s ease;
+  z-index: 0;
+}
+
+/* Затемняющий градиент для читаемости интерфейса */
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(13, 15, 20, 0.2) 0%, rgba(13, 15, 20, 0.85) 100%);
+  z-index: 1;
+}
+
+/* Основной контейнер поверх фона */
+.launcher-ui {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: var(--gap);
+}
+
+/* Базовый класс прозрачного стекла */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* 4. Левый вертикальный toolbar */
+.toolbar {
+  position: absolute;
+  top: 48px;
+  left: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.tool-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+
+.tool-btn:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-border);
+  transform: translateY(-1px);
+}
+
+/* 1. Кнопка играть в левом нижнем углу */
+.play-section {
+  position: absolute;
+  bottom: var(--gap);
+  left: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.selected-info {
+  padding: 12px 18px;
+}
+
+.selected-info h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.selected-info p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.btn-play {
+  padding: 18px 56px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #091a10;
+  background: var(--accent);
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(61, 220, 132, 0.35);
+  transition: all 0.2s ease;
+}
+
+.btn-play:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 35px rgba(61, 220, 132, 0.55);
+  transform: translateY(-2px);
+}
+
+.btn-play:active {
+  transform: translateY(0);
+}
+
+/* 3. Аккаунт в правом верхнем углу */
+.account-widget {
+  position: absolute;
+  top: var(--gap);
+  right: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.account-widget:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #2b303d;
+  object-fit: cover;
+}
+
+.account-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.nickname {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* 2. Правый скролл-список проектов */
+.projects-container {
+  position: absolute;
+  top: 96px;
+  right: var(--gap);
+  bottom: var(--gap);
+  width: 300px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.projects-header {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  padding-left: 4px;
+}
+
+.projects-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 6px;
+}
+
+/* Кастомный скроллбар для WebView */
+.projects-list::-webkit-scrollbar {
+  width: 5px;
+}
+.projects-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.projects-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+.projects-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.project-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.project-card.active {
+  background: rgba(61, 220, 132, 0.14);
+  border-color: rgba(61, 220, 132, 0.5);
+}
+
+.project-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.project-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Minecraft Launcher</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="launcher-ui">
+
+
+    <aside class="toolbar glass-panel">
+      <button class="tool-btn" title="Настройки лаунчера" onclick="alert('Открыть настройки')">⚙️</button>
+      <button class="tool-btn" title="Конфиги сборки" onclick="alert('Открыть конфиги')">📄</button>
+      <button class="tool-btn" title="Список модов" onclick="alert('Просмотр модов')">🧩</button>
+    </aside>
+
+
+    <div class="play-section">
+      <div class="selected-info glass-panel" id="selectedInfo">
+        <h2 id="currentTitle">Выберите сборку</h2>
+        <p id="currentVersion">Сборка не выбрана</p>
+      </div>
+      <button class="btn-play" id="playBtn">Играть</button>
+    </div>
+
+
+    <div class="account-widget glass-panel" onclick="alert('Меню аккаунта')">
+      <img src="https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg" alt="Avatar" class="avatar">
+      <div class="account-details">
+        <span class="nickname">PlayerOne</span>
+        <span class="status">● Лицензия / В сети</span>
+      </div>
+    </div>
+
+
+    <aside class="projects-container glass-panel">
+      <div class="projects-header">Доступные сборки</div>
+      <div class="projects-list" id="projectsList">
+
+      </div>
+      <button class="btn-new-project" id="createProjectBtn">
+        <span>+</span> Новый проект
+      </button>
+    </aside>
+
+  </div>
+
+  <div class="modal-backdrop" id="alphaModal">
+    <div class="modal-window glass-panel">
+      <div class="alpha-badge">ALPHA BUILD</div>
+      <h2>Внимание: ранняя версия</h2>
+      <p>
+        Вы используете <strong>ALPHA-версию</strong> лаунчера. В работе приложения могут встречаться множественные баги,
+        недоработки и нестабильность.
+      </p>
+      <p>
+        Если вы столкнулись с ошибкой, пожалуйста, сообщите об этом в наш репозиторий:
+      </p>
+
+      <a href="https://github.com" target="_blank" class="git-link">
+        🐞 Сообщить о баге на GitHub / Git
+      </a>
+
+      <button class="btn-accept" id="closeAlphaModal">Понятно, продолжить</button>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop hidden" id="createProjectModal">
+    <div class="modal-window glass-panel create-project-modal">
+      <div class="modal-header">
+        <h2>Новый проект</h2>
+        <button type="button" class="btn-close-icon" id="closeCreateModal">✕</button>
+      </div>
+
+      <form id="createProjectForm" class="create-form">
+
+        <div class="form-group">
+          <label for="projectName">Название проекта</label>
+          <input type="text" id="projectName" class="glass-input" placeholder="Например: Industrial Craft 1.20"
+            required>
+        </div>
+
+
+        <div class="form-group">
+          <label>Тип сборки</label>
+          <div class="type-selector">
+            <label class="type-option">
+              <input type="radio" name="projectType" value="client" checked>
+              <span>Клиент</span>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="projectType" value="server">
+              <span>Сервер</span>
+            </label>
+          </div>
+        </div>
+
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modloaderSelect">Загрузчик (Modloader)</label>
+            <select id="modloaderSelect" class="glass-input" required>
+              <option value="" disabled selected>Выберите...</option>
+              <option value="vanilla">Без загрузчика (Vanilla)</option>
+              <option value="forge">Forge</option>
+              <option value="fabric">Fabric</option>
+              <option value="neoforge">NeoForge</option>
+              <option value="quilt">Quilt</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="versionSelect">Версия игры</label>
+            <select id="versionSelect" class="glass-input" disabled required>
+              <option value="">Сначала выберите загрузчик</option>
+            </select>
+          </div>
+        </div>
+
+
+        <div class="form-group">
+          <label for="projectDesc">Описание (необязательно)</label>
+          <textarea id="projectDesc" class="glass-input" rows="3"
+            placeholder="Краткое описание сборки или заметки..."></textarea>
+        </div>
+
+
+        <div class="form-group">
+          <label>Фон лаунчера (Background)</label>
+          <div class="bg-upload-row">
+            <input type="file" id="bgFileInput" accept="image/*" hidden>
+            <button type="button" class="btn-upload-bg" id="bgUploadBtn">
+              🖼️ Выбрать картинку для фона
+            </button>
+            <button type="button" class="btn-reset-bg hidden" id="bgResetBtn" title="Сбросить фон">✕</button>
+          </div>
+          <span class="file-name-hint" id="bgFileName">Файл не выбран</span>
+        </div>
+
+        <button type="submit" class="btn-accept" id="submitCreateBtn">Создать проект</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_BG = 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg';
+
+    const projects = [
+      {
+        id: 'vanilla-plus',
+        name: 'Vanilla+ 1.21',
+        version: 'Fabric 1.21.1 • 45 модов',
+        bg: 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg'
+      },
+      {
+        id: 'tech-magic',
+        name: 'Industrial Magic',
+        version: 'Forge 1.20.1 • 180 модов',
+        bg: 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg'
+      },
+      {
+        id: 'rpg-world',
+        name: 'Dark Fantasy RPG',
+        version: 'NeoForge 1.21 • 120 модов',
+        bg: 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg'
+      },
+      {
+        id: 'skyblock',
+        name: 'SkyFactory Hardcore',
+        version: 'Forge 1.19.2 • 95 модов',
+        bg: ''
+      }
+    ];
+
+    const alphaModal = document.getElementById('alphaModal');
+    const closeAlphaBtn = document.getElementById('closeAlphaModal');
+
+    closeAlphaBtn.addEventListener('click', () => {
+      alphaModal.classList.add('hidden');
+      // localStorage.setItem('alphaWarningAccepted', 'true');
+    });
+
+
+    const listEl = document.getElementById('projectsList');
+    // const bgLayer = document.getElementById('bgLayer');
+    const titleEl = document.getElementById('currentTitle');
+    const versionEl = document.getElementById('currentVersion');
+    let selectedId = null;
+
+    function selectProject(project) {
+      if (selectedId === project.id) {
+        selectedId = null;
+        bgLayer.style.backgroundImage = `url('${DEFAULT_BG}')`;
+        titleEl.textContent = 'Выберите сборку';
+        versionEl.textContent = 'Сборка не выбрана';
+      } else {
+        selectedId = project.id;
+        const targetBg = project.bg || DEFAULT_BG;
+        bgLayer.style.backgroundImage = `url('${targetBg}')`;
+        titleEl.textContent = project.name;
+        versionEl.textContent = project.version;
+      }
+      renderList();
+    }
+
+    function renderList() {
+      listEl.innerHTML = '';
+      projects.forEach(proj => {
+        const card = document.createElement('div');
+        card.className = `project-card ${proj.id === selectedId ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="project-title">${proj.name}</div>
+          <div class="project-meta">${proj.version}</div>
+        `;
+        card.onclick = () => selectProject(proj);
+        listEl.appendChild(card);
+      });
+    }
+    renderList();
+
+    const createProjectBtn = document.getElementById('createProjectBtn');
+    const createProjectModal = document.getElementById('createProjectModal');
+    const closeCreateModal = document.getElementById('closeCreateModal');
+    const modloaderSelect = document.getElementById('modloaderSelect');
+    const versionSelect = document.getElementById('versionSelect');
+    const createProjectForm = document.getElementById('createProjectForm');
+
+
+    createProjectBtn.addEventListener('click', () => {
+      createProjectForm.reset();
+      versionSelect.disabled = true;
+      versionSelect.innerHTML = '<option value="">Сначала выберите загрузчик</option>';
+      createProjectModal.classList.remove('hidden');
+    });
+
+
+    closeCreateModal.addEventListener('click', () => {
+      createProjectModal.classList.add('hidden');
+    });
+
+    createProjectModal.addEventListener('click', (e) => {
+      if (e.target === createProjectModal) {
+        createProjectModal.classList.add('hidden');
+      }
+    });
+
+
+    modloaderSelect.addEventListener('change', async (e) => {
+      const loader = e.target.value;
+
+
+      versionSelect.disabled = true;
+      versionSelect.innerHTML = '<option value="">Загрузка версий с сервера...</option>';
+
+      try {
+        // const response = await fetch(`/api/versions?loader=${loader}`);
+        // const versions = await response.json();
+
+        const versions = await mockFetchVersionsFromServer(loader);
+
+        versionSelect.innerHTML = '<option value="" disabled selected>Выберите версию...</option>';
+        versions.forEach(ver => {
+          const option = document.createElement('option');
+          option.value = ver;
+          option.textContent = ver;
+          versionSelect.appendChild(option);
+        });
+
+        versionSelect.disabled = false;
+      } catch (error) {
+        versionSelect.innerHTML = '<option value="">Ошибка загрузки версий</option>';
+      }
+    });
+
+
+    function mockFetchVersionsFromServer(loader) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const db = {
+            vanilla: ['1.21.4', '1.21.1', '1.20.4', '1.20.1', '1.16.5', '1.12.2'],
+            forge: ['1.20.1 (47.3.0)', '1.19.2 (43.4.0)', '1.16.5 (36.2.42)', '1.12.2 (14.23.5.2860)'],
+            fabric: ['1.21.4 (0.16.9)', '1.21.1 (0.16.9)', '1.20.1 (0.16.9)'],
+            neoforge: ['1.21.4', '1.21.1', '1.20.4'],
+            quilt: ['1.21.1', '1.20.1']
+          };
+          resolve(db[loader] || []);
+        }, 800);
+      });
+    }
+
+    createProjectForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const newProjectData = {
+        name: document.getElementById('projectName').value.trim(),
+        type: document.querySelector('input[name="projectType"]:checked').value,
+        modloader: modloaderSelect.value,
+        version: versionSelect.value,
+        description: document.getElementById('projectDesc').value.trim()
+      };
+
+      console.log('Данные нового проекта:', newProjectData);
+      // Call to create
+      createProjectModal.classList.add('hidden');
+    });
+
+    document.getElementById('playBtn').addEventListener('click', async () => {
+      return await window.onPlay();
+    });
+
+    const bgUploadBtn = document.getElementById('bgUploadBtn');
+    const bgFileInput = document.getElementById('bgFileInput');
+    const bgResetBtn = document.getElementById('bgResetBtn');
+    const bgFileName = document.getElementById('bgFileName');
+    const bgLayer = document.querySelector('.bg-layer');
+
+    let selectedBgDataUrl = null;
+
+    bgUploadBtn.addEventListener('click', () => {
+      bgFileInput.click();
+    });
+
+    bgFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        selectedBgDataUrl = event.target.result;
+        if (bgLayer) {
+          bgLayer.style.backgroundImage = `url('${selectedBgDataUrl}')`;
+        }
+        bgFileName.textContent = `Выбран: ${file.name}`;
+        bgResetBtn.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    bgResetBtn.addEventListener('click', () => {
+      bgFileInput.value = '';
+      selectedBgDataUrl = null;
+      if (bgLayer) {
+        bgLayer.style.backgroundImage = '';
+      }
+      bgFileName.textContent = 'Файл не выбран';
+      bgResetBtn.classList.add('hidden');
+    });
+
+
+
+  </script>
+</body>
+
+</html>

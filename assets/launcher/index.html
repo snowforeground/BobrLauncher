@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Minecraft Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Динамический фон -->
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="launcher-ui">
+
+    <!-- 4. Левый вертикальный Toolbar -->
+    <aside class="toolbar glass-panel">
+      <button class="tool-btn" title="Настройки лаунчера" onclick="alert('Открыть настройки')">⚙️</button>
+      <button class="tool-btn" title="Конфиги сборки" onclick="alert('Открыть конфиги')">📄</button>
+      <button class="tool-btn" title="Список модов" onclick="alert('Просмотр модов')">🧩</button>
+    </aside>
+
+    <!-- 1. Левый нижний угол: инфо и кнопка Играть -->
+    <div class="play-section">
+      <div class="selected-info glass-panel" id="selectedInfo">
+        <h2 id="currentTitle">Выберите сборку</h2>
+        <p id="currentVersion">Сборка не выбрана</p>
+      </div>
+      <button class="btn-play" id="playBtn">Играть</button>
+    </div>
+
+    <!-- 3. Правый верхний угол: Аккаунт -->
+    <div class="account-widget glass-panel" onclick="alert('Меню аккаунта')">
+      <img src="https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg" alt="Avatar" class="avatar">
+      <div class="account-details">
+        <span class="nickname">PlayerOne</span>
+        <span class="status">● Лицензия / В сети</span>
+      </div>
+    </div>
+
+    <!-- 2. Правая часть: Скролл-список проектов -->
+    <aside class="projects-container glass-panel">
+      <div class="projects-header">Доступные сборки</div>
+      <div class="projects-list" id="projectsList">
+        <!-- Карточки рендерятся через JS -->
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    const DEFAULT_BG = 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg';
+
+    const projects = [
+      {
+        id: 'vanilla-plus',
+        name: 'Vanilla+ 1.21',
+        version: 'Fabric 1.21.1 • 45 модов',
+        bg: 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg'
+      },
+      {
+        id: 'tech-magic',
+        name: 'Industrial Magic',
+        version: 'Forge 1.20.1 • 180 модов',
+        bg: 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg'
+      },
+      {
+        id: 'rpg-world',
+        name: 'Dark Fantasy RPG',
+        version: 'NeoForge 1.21 • 120 модов',
+        bg: 'https://i.pinimg.com/736x/57/98/c2/5798c251ae03c69a2521f42956f7796a.jpg'
+      },
+      {
+        id: 'skyblock',
+        name: 'SkyFactory Hardcore',
+        version: 'Forge 1.19.2 • 95 модов',
+        bg: ''
+      }
+    ];
+
+    const listEl = document.getElementById('projectsList');
+    const bgLayer = document.getElementById('bgLayer');
+    const titleEl = document.getElementById('currentTitle');
+    const versionEl = document.getElementById('currentVersion');
+    let selectedId = null;
+
+    function selectProject(project) {
+      if (selectedId === project.id) {
+        selectedId = null;
+        bgLayer.style.backgroundImage = `url('${DEFAULT_BG}')`;
+        titleEl.textContent = 'Выберите сборку';
+        versionEl.textContent = 'Сборка не выбрана';
+      } else {
+        selectedId = project.id;
+        const targetBg = project.bg || DEFAULT_BG;
+        bgLayer.style.backgroundImage = `url('${targetBg}')`;
+        titleEl.textContent = project.name;
+        versionEl.textContent = project.version;
+      }
+      renderList();
+    }
+
+    function renderList() {
+      listEl.innerHTML = '';
+      projects.forEach(proj => {
+        const card = document.createElement('div');
+        card.className = `project-card ${proj.id === selectedId ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="project-title">${proj.name}</div>
+          <div class="project-meta">${proj.version}</div>
+        `;
+        card.onclick = () => selectProject(proj);
+        listEl.appendChild(card);
+      });
+    }
+
+    renderList();
+  </script>
+</body>
+
+</html>
